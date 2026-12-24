@@ -1,22 +1,74 @@
 # Extra Credit
 
-Extra Credit is an open-source, local web application for creating personalized, printable activity sheets for children. Parents configure reusable child profiles, choose a worksheet and options, preview it, and print the worksheet with an optional answer key. Version 1 targets U.S.-English early primary practice and uses deterministic local generation—no accounts, cloud services, telemetry, or runtime AI.
+Extra Credit is an open-source local web app that lets a parent make personalized, printable practice worksheets, with answer keys, for a child in early primary school. Parents keep reusable child profiles, choose a worksheet and options, preview it, and print it; generation is deterministic and local, with no accounts, cloud services, telemetry, or runtime AI.
 
-> **Steps 1-19, the [worksheet-first controls](docs/plans/master_plan.md) plan, Steps 24-26 of the [math operations and activities](docs/plans/master_plan.md) plan, master plan Steps 34 (Operation Grid), 35 (Clock Explorer), 36 (Tally Detective), 31 (session packet queue) and 33 (packet preview and print) and two iterative UAT revisions are implemented** — issues #25-#31, #35-#37, #42-#44 and #47-#48 closed (Step 20 was folded into Step 18; Steps 21-23 were skipped by the 2026-09-30 lean revision). Parents choose the worksheet type, variant, practice focus or vocabulary, and decorative Theme in a worksheet-first panel. Dry Math adds carrying and borrowing and multiplication and division fact families, and Number Bonds is a fifth worksheet. Operation Grid, the sixth, prints one addition, multiplication or powers table to fill in, its size and pre-filled cells chosen by the parent, with a completed grid as its key. Clock Explorer, the seventh, prints four on-the-hour clocks to read, and Tally Detective, the eighth, four sets of tally marks to count. A parent can add up to ten previewed worksheets, for one or several children, to a printable packet, then reorder or remove them, preview every page and print the whole packet with one print action on one paper size, Letter or A4, with each answer key at the end, after its worksheet or left out; the packet is kept only in the open page and is lost on close or reload, and printing never clears it. Profiles hold only a nickname, review date and interests. Saved files use schema version 2 with a lossless upgrade and one byte-identical backup. The final Windows check after Step 33 passed 1356 unit tests and 232 browser specs, lint/types, and log-privacy calibration. Physical-print and family-pilot acceptance remain pending. Optional Step 27 (number bond pictures, issue #38) is not built; the [printable packets](docs/plans/master_plan.md) plan's Steps 31 (the session packet queue) and 33 (packet preview and print) are built. See [plan.md](docs/plans/master_plan.md), the [UAT review](docs/uat-round-2-review.md), and the [operator decisions](docs/feature-seeds/operator-decisions.md).
-> **Phase H automated Steps 39-45 complete** — issues #50-#56 closed. Random packet now offers Easier, Medium, Harder, Challenge and Expert practice from today's settings; Dry Math adds three-digit arithmetic, multi-digit multiplication and division, and division with remainders; Operation Grid adds mixed and offset headers. These are practice levels, not grade levels. 1,512 Vitest tests and 246 Playwright specs pass with 0 type errors and 0 lint violations. Phase H Steps 46-55 and the operator reviews remain pending.
+**Real output.** This is one Dry Math page as the generator produces it with the default choices (seed `0000002a`); the app lays it out on Letter or A4 paper with the child's nickname and optional line art:
+
+```text
+Dry Math, default choices (addition and subtraction within 10), seed 0000002a: 12 problems
+Worksheet:
+ 1. 4 + 0 = ____
+ 2. 10 + 0 = ____
+ 3. 0 + 1 = ____
+ 4. 1 + 6 = ____
+ 5. 9 − 8 = ____
+ 6. 8 − 3 = ____
+ 7. 9 − 5 = ____
+ 8. 6 − 6 = ____
+ 9. 3 − 0 = ____
+10. 7 + 2 = ____
+11. 1 + 7 = ____
+12. 7 − 0 = ____
+Answer key:
+ 1. 4    2. 10    3. 1    4. 7    5. 1    6. 5    7. 4    8. 0    9. 3   10. 9   11. 8   12. 7
+```
+
+There is no screenshot in the repository on purpose: its release check refuses image and PDF files in the public tree, so that a printed sheet with a child's name can never be committed by mistake.
+
+**Why it is useful:** the same choices and seed always produce the same sheet, the answer key is built from the very document the child sees, so the two cannot disagree, and nothing about the child leaves the computer.
+
+## Install and run
+
+Needs Node.js 24 and npm 11.
+
+```shell
+git clone https://github.com/aberson/extra-credit.git
+cd extra-credit
+npm --prefix frontend install
+npm --prefix frontend run build
+npm --prefix frontend start
+```
+
+Then open `http://127.0.0.1:4310`. For development with live reload, see [Setup and development run](#setup-and-development-run).
+
+## Status
+
+**Works today:**
+
+- Eight worksheet types (listed below), each with an answer key, on Letter or A4 paper, with standard or large print.
+- Child profiles saved in one local file, with safe recovery from a damaged file.
+- A printable packet of up to ten worksheets, for one or several children, printed in one go; and a Random packet at five practice levels, from Easier to Expert.
+
+**Not finished:**
+
+- Printing on a physical printer and a trial with families have not been done yet; the print layout is checked automatically in a browser only.
+- The latest automated check on GitHub failed: one browser test timed out while shutting down its development server, on a change that only touched a notes file. The runs before it passed.
+- Number-bond pictures, and later ideas such as Mini Missions, shapes, measurement and optional AI, are not built.
+
+The detailed build record, with plan steps and issue numbers, is in [docs/build-history.md](docs/build-history.md).
 
 ## V1 worksheets
 
 | Worksheet | Status | What it provides |
 |---|---|---|
-| **Dry Math** | Shipped (Step 4) | Numbers and symbols only, using parent-confirmed operations and limits. |
-| **Two Whats and a Wow** | Shipped (Step 5) | Three distinct statements per group: exactly two false “whats” and one true “wow,” using equations or quantities as appropriate. |
-| **Sentence Builder** | Shipped (Step 6) | Drawing, labeling, copying, sentence-frame, and independent-writing modes with reviewed word banks. |
-| **Count, Compare & Make** | Shipped (Step 8) | A mix of matching, comparing, completing, and drawing quantities for a child who is just beginning to count. |
-| **Number Bonds** | Shipped (math activities Step 26) | Missing number sentences within 5, 10 or 20: each problem leaves exactly one number being added, number you start with, or number taken away as an empty box, and every number is at least 1. By default no problem needs carrying or borrowing, so none makes or crosses ten; the parent can include such problems. |
-| **Operation Grid** | Shipped (Steps 34, 44-45) | One addition, multiplication or powers table to fill in: the parent chooses its size, first row and column numbers, whether those headers stay in order or are mixed up, and how many cells come pre-filled; the answer key prints the completed grid. |
-| **Clock Explorer** | Shipped (Step 35) | Four distinct on-the-hour clocks, 1:00 to 12:00, each with every number on its dial, a long minute hand at 12 and a shorter, heavier hour hand; the child writes the hour on the line before `:00`, and the key names each time and where its hands point. It has no further choices: four clocks always fill one page. |
-| **Tally Detective** | Shipped (Step 36) | Four distinct totals from 1 to 20 drawn as tally marks: every full five is four upright marks crossed by a fifth, then up to four loose marks follow, so 8 shows as 5 + 3 and 20 as four full bundles. The child writes how many on the line after "How many?", and the key gives each total with its grouping, for example "8 = 5 + 3". It has no further choices: four tallies always fill one page. |
+| **Dry Math** | Works | Numbers and symbols only, using parent-confirmed operations and limits. |
+| **Two Whats and a Wow** | Works | Three distinct statements per group: exactly two false “whats” and one true “wow,” using equations or quantities as appropriate. |
+| **Sentence Builder** | Works | Drawing, labeling, copying, sentence-frame, and independent-writing modes with reviewed word banks. |
+| **Count, Compare & Make** | Works | A mix of matching, comparing, completing, and drawing quantities for a child who is just beginning to count. |
+| **Number Bonds** | Works | Missing number sentences within 5, 10 or 20: each problem leaves exactly one number being added, number you start with, or number taken away as an empty box, and every number is at least 1. By default no problem needs carrying or borrowing, so none makes or crosses ten; the parent can include such problems. |
+| **Operation Grid** | Works | One addition, multiplication or powers table to fill in: the parent chooses its size, first row and column numbers, whether those headers stay in order or are mixed up, and how many cells come pre-filled; the answer key prints the completed grid. |
+| **Clock Explorer** | Works | Four distinct on-the-hour clocks, 1:00 to 12:00, each with every number on its dial, a long minute hand at 12 and a shorter, heavier hour hand; the child writes the hour on the line before `:00`, and the key names each time and where its hands point. It has no further choices: four clocks always fill one page. |
+| **Tally Detective** | Works | Four distinct totals from 1 to 20 drawn as tally marks: every full five is four upright marks crossed by a fifth, then up to four loose marks follow, so 8 shows as 5 + 3 and 20 as four full bundles. The child writes how many on the line after "How many?", and the key gives each total with its grouping, for example "8 = 5 + 3". It has no further choices: four tallies always fill one page. |
 
 Answer keys, black-and-white line art, Letter and A4 selection, and independent toggles for nickname, interests, and decorative graphics all ship today; automated print and pagination hardening is merged. Personalization may change headings, reviewed vocabulary, topics, or decoration; it never changes the learning target or mathematical answer. While decorative graphics are on, Sentence Builder and Count, Compare & Make also offer a **Theme** under More options (From interests, one of the five reviewed topics, or Neutral) that picks the artwork only: Neutral and interests with no matching artwork use a simple star, and a theme never changes the work or the answers.
 
@@ -28,7 +80,7 @@ A new child profile holds only a nickname, a review date, and up to five broad i
 
 The code is public, but family data stays local:
 
-- The production user-data store is the gitignored `config/children.local.json`; explicit recovery, and the first save of a file an earlier version saved, can also leave residual backup copies described below. Local attended UAT may use separate ignored retained profiles under `config/uat-session/`; these are private too and are excluded from release exports.
+- The production user-data store is the gitignored `config/children.local.json`; explicit recovery, and the first save of a file an earlier version saved, can also leave residual backup copies described below. Local hands-on testing may use separate ignored retained profiles under `config/uat-session/`; these are private too and are excluded from release exports.
 - The browser will not store child data in local storage, session storage, IndexedDB, the Cache API, or service workers.
 - V1 has no login, cloud sync, analytics, advertising, API keys, or runtime AI.
 - The application binds only to `127.0.0.1`: port `4310` for the built app/API and port `4311` for Vite development.
@@ -135,7 +187,7 @@ npm --prefix frontend run security
 Tests use fictional profiles and temporary config paths; they must never read or write a real family profile.
 Run `npm --prefix frontend run release:verify` for a candidate public release. It exports current working-tree bytes (including new public files), excludes private config, recovery/download, environment, dependency, build, and orchestration files before reading them, rejects links, and audits the export. It then runs `npm ci`, installs Chromium, and runs the full `check` gate in an owned OS temporary clean room. Installation requires network access. No push occurs.
 
-Path/SHA-256 manifests, command logs and actual exits are retained under `.build-step/release-*/`. Successful clean rooms are removed; failures retain the clean room and browser artifacts, with the path and cleanup outcome recorded in `06-result.json`. The audit permits canonical fictional serialized profiles only in the example, test fixtures, and the plan appendix. Runtime source links are allowed only as non-executable comments or docs/provenance; an external runtime URL is never approved by its domain. Physical Edge/Chrome printing (M1), the family pilot (M2), and Ubuntu live CI on the pushed commit (M3) remain separate manual acceptance.
+Path/SHA-256 manifests, command logs and actual exits are retained under `.build-step/release-*/`. Successful clean rooms are removed; failures retain the clean room and browser artifacts, with the path and cleanup outcome recorded in `06-result.json`. The audit permits canonical fictional serialized profiles only in the example, test fixtures, and the plan appendix. Runtime source links are allowed only as non-executable comments or docs/provenance; an external runtime URL is never approved by its domain. Printing on a physical printer from Edge or Chrome, a family trial, and a CI run on the pushed commit are separate checks this command does not replace.
 
 ## Data and project structure
 
@@ -175,21 +227,19 @@ A profile contains an optional nickname, a review date, and up to five broad int
 
 ## Roadmap
 
-The confirmed V1 plan contains thirteen gated implementation steps. Steps 1-13 are merged; physical-print, family-pilot, and post-push Ubuntu acceptance remain pending. The worksheet-first controls plan (Steps 14-19) is merged. The math operations plan's Steps 24-26 are merged; its optional Step 27 (number bond pictures) is not built. The printable packets plan (kept Steps 31 and 33) is retained in [the master plan](docs/plans/master_plan.md); Step 31's session packet queue and Step 33's packet preview and print are built. Master plan Steps 34 (Operation Grid), 35 (Clock Explorer) and 36 (Tally Detective) are merged; Phase V Step 37 (try the printed first batch) and the MA-2 screen review remain pending.
-
 1. Application and continuous-integration foundation — complete
 2. Secure local-profile storage and setup — complete
-3. Four worksheet vertical slices — complete
+3. Worksheet types — eight complete
 4. Reviewed line art — complete, including personalization and worksheet options
-5. Printing, pagination, and accessibility - automated gates merged
-6. Release verification and public-project documentation - automated gates merged
-7. Physical-print, family-pilot, and live-CI acceptance checks
+5. Printing, pagination, and accessibility — automated checks complete
+6. Release verification and public-project documentation — automated checks complete
+7. Physical printing, a family trial, and live CI checks — not done yet
 
-Later feature plans may add Mini Missions, shapes, measurement, language and science activities, further reviewed content beyond early primary practice, and optional runtime AI with a fresh privacy and security review.
+Later feature plans may add Mini Missions, shapes, measurement, language and science activities, further reviewed content beyond early primary practice, and optional runtime AI with a fresh privacy and security review. The full plan is in [docs/plans/master_plan.md](docs/plans/master_plan.md).
 
 ## Contributing
 
-Steps 1-19, math-activities Steps 24-26 and master plan Steps 34, 35, 36, 31 and 33 are merged (Steps 21-23 were skipped; optional Step 27 is not built). The MA-2 screen review, Step 37 and manual acceptance remain pending. Before contributing, read [plan.md](docs/plans/master_plan.md) and choose work from the corresponding GitHub issue.
+Before contributing, read [the plan](docs/plans/master_plan.md) and choose work from the corresponding GitHub issue.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) is the single source of truth for contribution rules: licensing, third-party material, asset rules, privacy rules, and the quality gates every pull request must pass. Read it before opening a pull request.
 
